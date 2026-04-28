@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Swappy — compra e vendi tra ragazzi</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;700&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --pink: #D4537E;
+    --pink-light: #FBEAF0;
+    --pink-mid: #F4C0D1;
+    --pink-dark: #993556;
+    --pink-deep: #72243E;
+    --purple: #7F77DD;
+    --purple-light: #EEEDFE;
+    --teal-light: #E1F5EE;
+    --amber-light: #FAEEDA;
+    --coral-light: #FAECE7;
+    --bg: #FAFAF8;
+    --card: #fff;
+    --text: #1a1a1a;
+    --muted: #6b6b6b;
+    --border: rgba(0,0,0,0.09);
+    --radius: 14px;
+    --radius-sm: 8px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  nav {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 18px 5%;
+    border-bottom: 1px solid var(--border);
+    background: #fff;
+    position: sticky; top: 0; z-index: 100;
+  }
+  .brand {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.4rem; font-weight: 700;
+    color: var(--pink);
+    letter-spacing: -0.5px;
+  }
+  .brand span { color: var(--pink-dark); }
+  .nav-actions { display: flex; gap: 10px; align-items: center; }
+  .btn {
+    padding: 9px 20px; border-radius: 30px; font-size: 14px;
+    font-weight: 500; cursor: pointer; transition: all 0.2s; border: none;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .btn-ghost { background: transparent; border: 1.5px solid var(--border); color: var(--muted); }
+  .btn-ghost:hover { border-color: var(--pink); color: var(--pink); }
+  .btn-fill { background: var(--pink); color: #fff; }
+  .btn-fill:hover { background: var(--pink-dark); transform: translateY(-1px); }
+
+  .hero {
+    background: var(--pink-light);
+    padding: 60px 5% 50px;
+    text-align: center;
+  }
+  .hero-tag {
+    display: inline-block; background: var(--pink-mid);
+    color: var(--pink-deep); font-size: 12px; font-weight: 500;
+    padding: 5px 14px; border-radius: 30px; margin-bottom: 18px;
+    letter-spacing: 0.3px;
+  }
+  .hero h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(2rem, 5vw, 3.2rem);
+    font-weight: 700; color: var(--pink-deep);
+    line-height: 1.15; margin-bottom: 14px;
+  }
+  .hero p { font-size: 16px; color: var(--pink-dark); max-width: 480px; margin: 0 auto 28px; line-height: 1.6; }
+  .hero-cta { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+
+  .search-wrap {
+    padding: 28px 5% 0;
+    max-width: 860px; margin: 0 auto;
+  }
+  .search-bar {
+    display: flex; gap: 10px;
+    background: #fff; border: 1px solid var(--border);
+    border-radius: 50px; padding: 6px 8px 6px 20px;
+    align-items: center;
+  }
+  .search-bar input {
+    flex: 1; border: none; outline: none; font-size: 15px;
+    background: transparent; color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+  }
+  .search-bar input::placeholder { color: var(--muted); }
+  .search-btn {
+    background: var(--pink); color: #fff; border: none;
+    padding: 9px 22px; border-radius: 30px; font-size: 14px;
+    font-weight: 500; cursor: pointer; font-family: 'DM Sans', sans-serif;
+    transition: background 0.2s;
+  }
+  .search-btn:hover { background: var(--pink-dark); }
+
+  .filters {
+    display: flex; gap: 8px; flex-wrap: wrap;
+    padding: 16px 5% 0; max-width: 860px; margin: 0 auto;
+  }
+  .pill {
+    padding: 6px 16px; border-radius: 30px; font-size: 13px;
+    font-weight: 500; cursor: pointer; border: 1px solid var(--border);
+    color: var(--muted); background: #fff; transition: all 0.15s;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .pill:hover { border-color: var(--pink); color: var(--pink); }
+  .pill.active { background: var(--pink); color: #fff; border-color: var(--pink); }
+
+  main {
+    max-width: 860px; margin: 28px auto 0; padding: 0 5% 60px;
+  }
+  .section-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 16px;
+  }
+  .section-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 1rem; font-weight: 700; color: var(--text);
+    letter-spacing: -0.2px;
+  }
+  .see-all { font-size: 13px; color: var(--pink); cursor: pointer; }
+  .see-all:hover { text-decoration: underline; }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 16px; margin-bottom: 3rem; }
+
+  .card {
+    background: var(--card); border-radius: var(--radius);
+    border: 1px solid var(--border); overflow: hidden;
+    transition: transform 0.2s, box-shadow 0.2s; cursor: pointer;
+  }
+  .card:hover { transform: translateY(-3px); box-shadow: 0 8px 24px rgba(212,83,126,0.12); }
+  .card-img {
+    width: 100%; height: 140px;
+    display: flex; align-items: center; justify-content: center; font-size: 44px;
+  }
+  .card-body { padding: 12px 14px 14px; }
+  .seller-row { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
+  .avatar {
+    width: 20px; height: 20px; border-radius: 50%;
+    background: var(--pink-light); color: var(--pink-dark);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 8px; font-weight: 700; flex-shrink: 0;
+  }
+  .seller-name { font-size: 11px; color: var(--muted); }
+  .card-title { font-size: 13px; font-weight: 500; margin-bottom: 4px; line-height: 1.3; }
+  .card-desc { font-size: 11px; color: var(--muted); margin-bottom: 10px; line-height: 1.4; }
+  .card-footer { display: flex; align-items: center; justify-content: space-between; }
+  .price { font-family: 'Syne', sans-serif; font-size: 15px; font-weight: 700; color: var(--pink-dark); }
+  .chat-btn {
+    background: var(--pink-light); color: var(--pink-dark);
+    border: none; padding: 5px 12px; border-radius: 20px;
+    font-size: 11px; font-weight: 500; cursor: pointer;
+    font-family: 'DM Sans', sans-serif; transition: background 0.15s;
+  }
+  .chat-btn:hover { background: var(--pink-mid); }
+  .condition-badge {
+    display: inline-block; font-size: 10px; font-weight: 500;
+    padding: 2px 8px; border-radius: 20px; margin-bottom: 6px;
+  }
+  .cond-new { background: #E1F5EE; color: #085041; }
+  .cond-good { background: var(--purple-light); color: #3C3489; }
+  .cond-used { background: var(--amber-light); color: #633806; }
+
+  .chat-section { margin-bottom: 3rem; }
+  .chat-box {
+    background: #fff; border: 1px solid var(--border);
+    border-radius: var(--radius); overflow: hidden;
+  }
+  .chat-head {
+    display: flex; align-items: center; gap: 12px;
+    padding: 14px 18px; border-bottom: 1px solid var(--border);
+    background: var(--pink-light);
+  }
+  .chat-head .av { width: 36px; height: 36px; border-radius: 50%; background: var(--pink-mid); color: var(--pink-deep); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; }
+  .chat-who { font-size: 14px; font-weight: 500; }
+  .chat-prod { font-size: 12px; color: var(--pink-dark); }
+  .messages { padding: 16px 18px; display: flex; flex-direction: column; gap: 10px; min-height: 160px; max-height: 260px; overflow-y: auto; }
+  .msg { max-width: 72%; padding: 9px 14px; border-radius: 16px; font-size: 13px; line-height: 1.5; }
+  .msg-them { background: #F5F5F3; color: var(--text); align-self: flex-start; border-bottom-left-radius: 4px; }
+  .msg-me { background: var(--pink); color: #fff; align-self: flex-end; border-bottom-right-radius: 4px; }
+  .msg-time { font-size: 10px; opacity: 0.6; margin-top: 3px; }
+  .chat-input {
+    display: flex; gap: 10px; padding: 12px 16px;
+    border-top: 1px solid var(--border); align-items: center;
+  }
+  .chat-input input {
+    flex: 1; border: 1px solid var(--border); border-radius: 30px;
+    padding: 9px 16px; font-size: 13px; outline: none;
+    font-family: 'DM Sans', sans-serif; background: var(--bg);
+    transition: border-color 0.2s;
+  }
+  .chat-input input:focus { border-color: var(--pink); }
+  .send-btn {
+    background: var(--pink); color: #fff; border: none;
+    width: 38px; height: 38px; border-radius: 50%;
+    font-size: 16px; cursor: pointer; display: flex;
+    align-items: center; justify-content: center; transition: background 0.2s;
+    flex-shrink: 0;
+  }
+  .send-btn:hover { background: var(--pink-dark); }
+
+  .sell-cta {
+    background: var(--pink); border-radius: var(--radius);
+    padding: 36px 28px; text-align: center; color: #fff; margin-bottom: 3rem;
+  }
+  .sell-cta h2 { font-family: 'Syne', sans-serif; font-size: 1.4rem; font-weight: 700; margin-bottom: 10px; }
+  .sell-cta p { font-size: 14px; opacity: 0.85; margin-bottom: 20px; }
+  .sell-cta .btn-white { background: #fff; color: var(--pink-dark); padding: 11px 26px; border-radius: 30px; font-weight: 500; cursor: pointer; border: none; font-family: 'DM Sans', sans-serif; font-size: 14px; transition: transform 0.2s; }
+  .sell-cta .btn-white:hover { transform: scale(1.03); }
+
+  footer {
+    text-align: center; padding: 24px 5%;
+    border-top: 1px solid var(--border);
+    font-size: 13px; color: var(--muted);
+  }
+  footer span { color: var(--pink); font-weight: 500; }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="brand">swap<span>py</span> ✦</div>
+  <div class="nav-actions">
+    <button class="btn btn-ghost">Accedi</button>
+    <button class="btn btn-fill">Vendi ora</button>
+  </div>
+</nav>
+
+<div class="hero">
+  <div class="hero-tag">100% tra ragazzi</div>
+  <h1>Compra, vendi,<br>chatta direttamente.</h1>
+  <p>Tutto usato, tutto autentico. Nessun intermediario — parli direttamente con chi vende.</p>
+  <div class="hero-cta">
+    <button class="btn btn-fill" style="padding:12px 28px;">Esplora annunci</button>
+    <button class="btn btn-ghost" style="padding:12px 28px;">Pubblica gratis</button>
+  </div>
+</div>
+
+<div class="search-wrap">
+  <div class="search-bar">
+    <input type="text" placeholder="Cerca vestiti, giochi, libri..." />
+    <button class="search-btn">Cerca</button>
+  </div>
+</div>
+
+<div class="filters">
+  <span class="pill active" onclick="setFilter(this)">Tutto</span>
+  <span class="pill" onclick="setFilter(this)">Vestiti</span>
+  <span class="pill" onclick="setFilter(this)">Elettronica</span>
+  <span class="pill" onclick="setFilter(this)">Libri</span>
+  <span class="pill" onclick="setFilter(this)">Sport</span>
+  <span class="pill" onclick="setFilter(this)">Giochi</span>
+  <span class="pill" onclick="setFilter(this)">Accessori</span>
+  <span class="pill" onclick="setFilter(this)">Altro</span>
+</div>
+
+<main>
+  <div class="section-header">
+    <div class="section-title">Annunci recenti</div>
+    <div class="see-all">Vedi tutti →</div>
+  </div>
+
+  <div class="grid">
+    <div class="card" onclick="openChat('sofia_f','SF','Nike Air Force 1 — tg 38','35€','#FBEAF0')">
+      <div class="card-img" style="background:#FBEAF0;">👟</div>
+      <div class="card-body">
+        <div class="seller-row"><div class="avatar">SF</div><span class="seller-name">sofia_f</span></div>
+        <span class="condition-badge cond-good">Buone condizioni</span>
+        <div class="card-title">Nike Air Force 1 — tg 38</div>
+        <div class="card-desc">Usate 2 volte, no difetti</div>
+        <div class="card-footer"><span class="price">35€</span><button class="chat-btn">Chatta</button></div>
+      </div>
+    </div>
+    <div class="card" onclick="openChat('luca.m','LM','FIFA 24 — PS5','18€','#EEEDFE')">
+      <div class="card-img" style="background:#EEEDFE;">🎮</div>
+      <div class="card-body">
+        <div class="seller-row"><div class="avatar" style="background:#EEEDFE;color:#3C3489;">LM</div><span class="seller-name">luca.m</span></div>
+        <span class="condition-badge cond-new">Come nuovo</span>
+        <div class="card-title">FIFA 24 — PS5</div>
+        <div class="card-desc">Custodia originale inclusa</div>
+        <div class="card-footer"><span class="price">18€</span><button class="chat-btn">Chatta</button></div>
+      </div>
+    </div>
+    <div class="card" onclick="openChat('ale.ross','AR','Libri 1° liceo scientifico','25€','#E1F5EE')">
+      <div class="card-img" style="background:#E1F5EE;">📚</div>
+      <div class="card-body">
+        <div class="seller-row"><div class="avatar" style="background:#E1F5EE;color:#085041;">AR</div><span class="seller-name">ale.ross</span></div>
+        <span class="condition-badge cond-used">Usato</span>
+        <div class="card-title">Libri 1° liceo scientifico</div>
+        <div class="card-desc">Set completo anno scorso</div>
+        <div class="card-footer"><span class="price">25€</span><button class="chat-btn">Chatta</button></div>
+      </div>
+    </div>
+    <div class="card" onclick="openChat('giuli.c','GC','Zaino Eastpak blu','20€','#FAEEDA')">
+      <div class="card-img" style="background:#FAEEDA;">🎒</div>
+      <div class="card-body">
+        <div class="seller-row"><div class="avatar" style="background:#FAEEDA;color:#633806;">GC</div><span class="seller-name">giuli.c</span></div>
+        <span class="condition-badge cond-good">Buone condizioni</span>
+        <div class="card-title">Zaino Eastpak — blu</div>
+        <div class="card-desc">Poco usato, nessun difetto</div>
+        <div class="card-footer"><span class="price">20€</span><button class="chat-btn">Chatta</button></div>
+      </div>
+    </div>
+    <div class="card" onclick="openChat('marco.t','MT','Cuffie JBL wireless','30€','#FAECE7')">
+      <div class="card-img" style="background:#FAECE7;">🎧</div>
+      <div class="card-body">
+        <div class="seller-row"><div class="avatar" style="background:#FAECE7;color:#712B13;">MT</div><span class="seller-name">marco.t</span></div>
+        <span class="condition-badge cond-good">Buone condizioni</span>
+        <div class="card-title">Cuffie JBL wireless</div>
+        <div class="card-desc">Funzionano perfettamente</div>
+        <div class="card-footer"><span class="price">30€</span><button class="chat-btn">Chatta</button></div>
+      </div>
+    </div>
+    <div class="card" onclick="openChat('vale.p','VP','Felpa Zara color crema','12€','#FBEAF0')">
+      <div class="card-img" style="background:#FBEAF0;">👗</div>
+      <div class="card-body">
+        <div class="seller-row"><div class="avatar">VP</div><span class="seller-name">vale.p</span></div>
+        <span class="condition-badge cond-new">Mai indossata</span>
+        <div class="card-title">Felpa Zara — tg S</div>
+        <div class="card-desc">Color crema, tag ancora attaccato</div>
+        <div class="card-footer"><span class="price">12€</span><button class="chat-btn">Chatta</button></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="chat-section">
+    <div class="section-header">
+      <div class="section-title" id="chat-title">Chat con sofia_f</div>
+    </div>
+    <div class="chat-box">
+      <div class="chat-head">
+        <div class="av" id="chat-av">SF</div>
+        <div>
+          <div class="chat-who" id="chat-who">sofia_f</div>
+          <div class="chat-prod" id="chat-prod">Nike Air Force 1 — 35€</div>
+        </div>
+      </div>
+      <div class="messages" id="messages">
+        <div class="msg msg-them">Ciao! Le scarpe sono ancora disponibili? <div class="msg-time">14:02</div></div>
+        <div class="msg msg-me">Sì, ancora disponibili! <div class="msg-time">14:04</div></div>
+        <div class="msg msg-them">Faresti 30€? Le ritiro domani di persona 🙏 <div class="msg-time">14:05</div></div>
+        <div class="msg msg-me">Va bene! Dove ci troviamo? <div class="msg-time">14:06</div></div>
+      </div>
+      <div class="chat-input">
+        <input type="text" id="msg-input" placeholder="Scrivi un messaggio..." />
+        <button class="send-btn" onclick="sendMsg()">➤</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="sell-cta">
+    <h2>Hai qualcosa da vendere?</h2>
+    <p>Pubblica il tuo annuncio gratis in meno di 2 minuti.</p>
+    <button class="btn-white">Inizia a vendere →</button>
+  </div>
+</main>
+
+<footer>
+  fatto con ♥ da <span>Ginevra</span> · swappy © 2026
+</footer>
+
+<script>
+function setFilter(el) {
+  document.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+  el.classList.add('active');
+}
+
+function openChat(name, initials, product, price, color) {
+  document.getElementById('chat-title').textContent = 'Chat con ' + name;
+  document.getElementById('chat-av').textContent = initials;
+  document.getElementById('chat-av').style.background = color;
+  document.getElementById('chat-who').textContent = name;
+  document.getElementById('chat-prod').textContent = product + ' — ' + price;
+  document.querySelector('.chat-section').scrollIntoView({ behavior: 'smooth' });
+}
+
+function sendMsg() {
+  const input = document.getElementById('msg-input');
+  const txt = input.value.trim();
+  if (!txt) return;
+  const msgs = document.getElementById('messages');
+  const now = new Date();
+  const time = now.getHours() + ':' + String(now.getMinutes()).padStart(2,'0');
+  const div = document.createElement('div');
+  div.className = 'msg msg-me';
+  div.innerHTML = txt + '<div class="msg-time">' + time + '</div>';
+  msgs.appendChild(div);
+  input.value = '';
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+document.getElementById('msg-input').addEventListener('keydown', function(e) {
+  if (e.key === 'Enter') sendMsg();
+});
+</script>
+</body>
+</html>
